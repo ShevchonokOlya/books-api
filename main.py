@@ -2,6 +2,8 @@ from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 import os
 import sqlite3
+from dotenv import load_dotenv
+load_dotenv()
 
 
 class BookIn(BaseModel):
@@ -18,13 +20,13 @@ DB_PATH = os.environ.get("BOOKS_DB", "books.db")
 app = FastAPI()
 
 USERS = {
-    "token-anna": {"name": "Anna", "role": "admin"},
-    "token-boris": {"name": "Boris", "role": "reader"},
+    os.environ["ADMIN_TOKEN"] : {"name": "Anna", "role": "admin"},
+    os.environ["READER_TOKEN"] : {"name": "Boris", "role": "reader"},
 }
 
 
 def get_user(token: str | None) -> dict:
-    user = USERS.get(token)
+    user =  USERS.get(token)
     if user is None:
         raise HTTPException(status_code=401, detail="Not authenticated")
     return user

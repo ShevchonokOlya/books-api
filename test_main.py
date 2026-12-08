@@ -2,16 +2,20 @@ from fastapi.testclient import TestClient
 import os
 
 os.environ["BOOKS_DB"] = "test_books.db"       # тесты пишут в свою базу
-if os.path.exists("test_books.db"):             # и каждый раз начинают с чистой
+if os.path.exists("test_books.db"):             #и  каждый раз начинают с чистой
     os.remove("test_books.db")
+
+os.environ["ADMIN_TOKEN"] = "test-admin-token"
+os.environ["READER_TOKEN"] = "test-reader-token"
+
 
 from main import app  # ваше приложение из main.py
 
 client = TestClient(app)  # «клиент» без сервера
 
+ADMIN = {"x-token": os.environ["ADMIN_TOKEN"]}
+READER = {"x-token": os.environ["READER_TOKEN"]}
 
-ADMIN = {"x-token": "token-anna"}
-READER = {"x-token": "token-boris"}
 
 def test_get_book():
     r = client.get("/books/1")
