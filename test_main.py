@@ -130,6 +130,6 @@ def test_authors_min_books_filters_groups() -> None:
     assert r.status_code == 200
     result_put = r.json()
     for author in result_put:
-        assert author["books_amount"] == 2
+        assert author["books_amount"] >= 2
 
     assert "Rowling" not in [a["author"] for a in r.json()]

@@ -150,11 +150,14 @@ def delete_book(book_id: int , x_token: str | None = Header(default=None)):
 @app.get("/authors")
 def list_authors(min_books: int = 1) -> list:
     with Database() as conn:
-         rows = conn.execute(""
-                             "SELECT author, COUNT(*) as books_amount "
-                             "FROM books "
-                             "GROUP BY author "
-                             "HAVING books_amount >= ? "
-                             "ORDER BY books_amount DESC, author""",
-                             (min_books,)).fetchall()
-         return [dict(row) for row in rows]
+        rows = conn.execute(
+            """
+            SELECT author, COUNT(*) AS books_amount
+            FROM books
+            GROUP BY author
+            HAVING COUNT(*) >= ?
+            ORDER BY books_amount DESC, author
+            """,
+            (min_books,),
+        ).fetchall()
+        return [dict(row) for row in rows]
