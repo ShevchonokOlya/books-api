@@ -112,3 +112,24 @@ def test_get_author_rowling_returns_200() -> None:
     r = client.get("/books", params={"author": "Rowling"}, timeout=5)
     assert r.status_code == 200
     assert len(r.json()) == 1
+
+
+def test_authors_counts_books() -> None:
+    r = client.post("/books", json={"title": "Tmp group 1", "author": "Group Test"})
+    r2 = client.post("/books", json={"title": "Tmp group 2", "author": "Group Test"})
+    r3 = client.get("/authors")
+    assert r3.status_code == 200
+
+    counts = {a["author"]: a["books_amount"] for a in r3.json()}
+    assert counts["Group Test"] == 2
+
+
+
+def test_authors_min_books_filters_groups() -> None:
+    r = client.get("/authors", params={"min_books": 2})
+    assert r.status_code == 200
+    result_put = r.json()
+    for author in result_put:
+        assert author["books_amount"] == 2
+
+    assert "Rowling" not in [a["author"] for a in r.json()]

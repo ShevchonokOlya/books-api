@@ -144,3 +144,17 @@ def delete_book(book_id: int , x_token: str | None = Header(default=None)):
         conn.commit()
         if curr.rowcount == 0:
             raise HTTPException(status_code=404, detail="Book not found")
+
+
+
+@app.get("/authors")
+def list_authors(min_books: int = 1) -> list:
+    with Database() as conn:
+         rows = conn.execute(""
+                             "SELECT author, COUNT(*) as books_amount "
+                             "FROM books "
+                             "GROUP BY author "
+                             "HAVING books_amount >= ? "
+                             "ORDER BY books_amount DESC, author""",
+                             (min_books,)).fetchall()
+         return [dict(row) for row in rows]
