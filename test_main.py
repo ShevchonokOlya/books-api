@@ -133,3 +133,14 @@ def test_authors_min_books_filters_groups() -> None:
         assert author["books_amount"] >= 2
 
     assert "Rowling" not in [a["author"] for a in r.json()]
+
+
+def test_top_author_books() -> None:
+    for num in range(1, 6):
+        client.post("/books", json={"title": f"Tmp {num}", "author": "Top Test"})
+
+    req = client.get(f"/authors/top/books")
+    result_top = req.json()
+    assert req.status_code == 200
+    assert len(result_top) == 5
+    assert all(b["author"] == "Top Test" for b in result_top)

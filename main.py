@@ -161,3 +161,24 @@ def list_authors(min_books: int = 1) -> list:
             (min_books,),
         ).fetchall()
         return [dict(row) for row in rows]
+
+
+
+@app.get("/authors/top/books")
+def top_author_books() -> list:
+    with Database() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, title, author 
+            FROM books
+            WHERE author = 
+            ( 
+            SELECT author 
+            FROM books  
+            GROUP BY author
+            ORDER BY  COUNT(*)  DESC, author
+            LIMIT 1 
+            )
+            """,
+        ).fetchall()
+        return [dict(row) for row in rows]
