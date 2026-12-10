@@ -151,7 +151,7 @@ def test_authors_above_average()-> None:
         client.post("/books", json={"title": f"Tmp {num}", "author": "Above Test"})
 
     req = client.get("/authors/above-average")
-
+ 
     assert req.status_code == 200
     counts = {a["author"]: a["books_amount"] for a in req.json()}
     assert counts["Above Test"] == 6

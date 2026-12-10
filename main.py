@@ -200,7 +200,8 @@ def authors_above_average() -> list:
                 FROM author_counts
             ) 
             SELECT author,  books_amount  FROM author_counts 
-            WHERE books_amount > (SELECT avg_books FROM average);
+            WHERE books_amount > (SELECT avg_books FROM average)
+            ORDER BY books_amount DESC, author;
             """,
         ).fetchall()
         return [dict(row) for row in rows]
