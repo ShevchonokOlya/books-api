@@ -182,3 +182,25 @@ def top_author_books() -> list:
             """,
         ).fetchall()
         return [dict(row) for row in rows]
+
+
+@app.get("/authors/above-average")
+def authors_above_average() -> list:
+    with Database() as conn:
+        rows = conn.execute(
+            """ 
+            WITH author_counts AS 
+            (
+            SELECT author, COUNT(*) AS books_amount 
+            FROM books 
+            GROUP BY author
+            ),
+            average AS (
+                SELECT AVG(books_amount) AS avg_books
+                FROM author_counts
+            ) 
+            SELECT author,  books_amount  FROM author_counts 
+            WHERE books_amount > (SELECT avg_books FROM average);
+            """,
+        ).fetchall()
+        return [dict(row) for row in rows]

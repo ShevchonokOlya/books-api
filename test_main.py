@@ -139,8 +139,20 @@ def test_top_author_books() -> None:
     for num in range(1, 6):
         client.post("/books", json={"title": f"Tmp {num}", "author": "Top Test"})
 
-    req = client.get(f"/authors/top/books")
+    req = client.get("/authors/top/books")
     result_top = req.json()
     assert req.status_code == 200
     assert len(result_top) == 5
     assert all(b["author"] == "Top Test" for b in result_top)
+
+
+def test_authors_above_average()-> None:
+    for num in range(1, 7):
+        client.post("/books", json={"title": f"Tmp {num}", "author": "Above Test"})
+
+    req = client.get("/authors/above-average")
+
+    assert req.status_code == 200
+    counts = {a["author"]: a["books_amount"] for a in req.json()}
+    assert counts["Above Test"] == 6
+    assert "Rowling" not in counts.keys()
